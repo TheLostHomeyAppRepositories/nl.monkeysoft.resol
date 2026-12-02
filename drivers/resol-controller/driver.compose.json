@@ -38,6 +38,12 @@
           "value": 120, "min": 30, "max": 3600
         },
         {
+          "id": "hide_unconnected", "type": "checkbox",
+          "label": { "en": "Hide sensors that are not connected", "nl": "Verberg niet-aangesloten sensoren" },
+          "hint": { "en": "Removes a temperature sensor from the device when the controller reports it as not connected (888.8). It returns automatically when connected again.", "nl": "Verwijdert een temperatuursensor van het apparaat zodra de regelaar meldt dat hij niet is aangesloten (888.8). Komt automatisch terug als hij weer is aangesloten." },
+          "value": true
+        },
+        {
           "id": "aliases", "type": "textarea",
           "label": { "en": "Sensor names", "nl": "Sensornamen" },
           "hint": {

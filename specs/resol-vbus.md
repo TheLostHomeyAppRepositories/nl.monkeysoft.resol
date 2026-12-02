@@ -27,7 +27,7 @@ Decoding is done by `resol-vbus` (`Connection#receive`); the PHP decoder is the 
 Controllers broadcast packets to destination `0x0010` every few seconds. DeltaSol MX: `src 0x7E11`, `cmd 0x0100`, packet id `00_0010_7E11_10_0100`. Packets addressed to other destinations carry no sensor data and are ignored (`isLiveDataPacket`).
 
 ## Sentinels
-Temperature raw `8888` (= 888.8 °C) means "sensor not connected"; raw `0x7FFF` (3276.7) similar. Both mapped to "no value".
+Temperature raw `8888` (= 888.8 °C) means "sensor not connected"; raw `0x7FFF` (3276.7) similar. Both mapped to "no value" and flagged `disconnected`; the controller device removes that capability after 5 consecutive packets (setting `hide_unconnected`, default on) and re-adds it when a valid value returns.
 
 ## Values (VBus 2.0, write)
 `Connection#getValueById(address, valueId)` / `setValueById(address, valueId, value, {save})` using datagrams. The app waits for a free bus slot, writes, reads back and releases (`lib/writer.js`). Hardware-unverified.

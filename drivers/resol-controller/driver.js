@@ -27,7 +27,7 @@ class ResolControllerDriver extends Homey.Driver {
       }
       found = result.controllers.map((c) => {
         const values = result.latest.get(c.address) || new Map();
-        return { ...c, caps: [...values.values()] };
+        return { ...c, caps: [...values.values()].filter((m) => !m.disconnected) };
       });
       return found.length;
     });

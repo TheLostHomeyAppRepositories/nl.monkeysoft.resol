@@ -21,8 +21,15 @@ test('maps MX temperatures to sub-capabilities, drops 888.8 sentinel', () => {
   assert.strictEqual(mapped.get('measure_temperature.temperature_sensor_1').value, 21.5);
   assert.strictEqual(mapped.get('measure_temperature.temperature_sensor_2').value, -3.5);
   assert.strictEqual(mapped.get('measure_temperature.temperature_sensor_3').value, 46.6);
-  assert.ok(!mapped.has('measure_temperature.temperature_sensor_4'), 'sentinel dropped');
+  const s4 = mapped.get('measure_temperature.temperature_sensor_4');
+  assert.ok(s4 && s4.disconnected && s4.value === null, 'sentinel flagged disconnected');
   assert.strictEqual(mapped.get('measure_temperature.temperature_sensor_8').value, 40);
+});
+
+test('temperature sentinels: 888.8, 888.88, 999.9, 999.99', () => {
+  const { isTemperatureSentinel } = require('../lib/field-mapper');
+  [888.8, 888.88, 999.9, 999.99, 3276.7, -3276.8].forEach((v) => assert.ok(isTemperatureSentinel(v), String(v)));
+  [21.5, -35, 466, 888.7, 100].forEach((v) => assert.ok(!isTemperatureSentinel(v), String(v)));
 });
 
 test('PHP offsets match spec field ids (offset = payload byte offset)', () => {

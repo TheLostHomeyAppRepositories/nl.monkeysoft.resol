@@ -3,6 +3,9 @@
 const { BaseVBusDevice } = require('../../lib/base-device');
 const { parseAliases } = require('../../lib/field-mapper');
 
+// Consecutive packets reporting a sensor as not connected before it is hidden.
+const DISCONNECT_PACKETS = 5;
+
 class ResolControllerDevice extends BaseVBusDevice {
   async onInit() {
     this._aliases = parseAliases(this.getSetting('aliases'));
@@ -10,7 +13,13 @@ class ResolControllerDevice extends BaseVBusDevice {
   }
 
   async _handleValues(mapped) {
+    this._missCount = this._missCount || new Map();
     for (const [capId, m] of mapped) {
+      if (m.disconnected) {
+        await this._handleDisconnected(capId);
+        continue;
+      }
+      this._missCount.delete(capId);
       if (!this.hasCapability(capId)) {
         await this.addCapability(capId).catch((e) => this.error('addCapability', capId, e.message));
         await this.setCapabilityOptions(capId, { title: this._title(m) }).catch(() => {});
@@ -25,6 +34,17 @@ class ResolControllerDevice extends BaseVBusDevice {
         }
       }
     }
+  }
+
+  /** Remove a sensor capability after several consecutive "not connected" reports. */
+  async _handleDisconnected(capId) {
+    if (this.getSetting('hide_unconnected') === false) return;
+    const n = (this._missCount.get(capId) || 0) + 1;
+    this._missCount.set(capId, n);
+    if (n < DISCONNECT_PACKETS || !this.hasCapability(capId)) return;
+    await this.removeCapability(capId).catch((e) => this.error('removeCapability', capId, e.message));
+    this._lastSet.delete(capId);
+    this._missCount.delete(capId);
   }
 
   _title(m) {
