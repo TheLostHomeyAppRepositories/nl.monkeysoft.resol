@@ -26,10 +26,23 @@ test('maps MX temperatures to sub-capabilities, drops 888.8 sentinel', () => {
   assert.strictEqual(mapped.get('measure_temperature.temperature_sensor_8').value, 40);
 });
 
-test('temperature sentinels: 888.8, 888.88, 999.9, 999.99', () => {
+test('temperature sentinels: 888.8, 888.88 not connected', () => {
   const { isTemperatureSentinel } = require('../lib/field-mapper');
-  [888.8, 888.88, 999.9, 999.99, 3276.7, -3276.8].forEach((v) => assert.ok(isTemperatureSentinel(v), String(v)));
-  [21.5, -35, 466, 888.7, 100].forEach((v) => assert.ok(!isTemperatureSentinel(v), String(v)));
+  [888.8, 888.88, 3276.7, -3276.8].forEach((v) => assert.ok(isTemperatureSentinel(v), String(v)));
+  [21.5, -35, 466, 888.7, 100, 999.9].forEach((v) => assert.ok(!isTemperatureSentinel(v), String(v)));
+});
+
+test('switch state: +/-999.9 and +/-999.99', () => {
+  const { temperatureSwitchState } = require('../lib/field-mapper');
+  [999.9, 999.99].forEach((v) => assert.strictEqual(temperatureSwitchState(v), true, String(v)));
+  [-999.9, -999.99].forEach((v) => assert.strictEqual(temperatureSwitchState(v), false, String(v)));
+  [0, 21.5, 888.8, 998].forEach((v) => assert.strictEqual(temperatureSwitchState(v), undefined, String(v)));
+  const mk = (rawValue) => mapField({
+    name: 'Temperature sensor 13', rawValue, id: 'x', packetFieldSpec: { type: { rootTypeId: 'Number', unit: { unitCode: 'DegreesCelsius' } } },
+  });
+  assert.deepStrictEqual([mk(999.9).switchState, mk(999.9).disconnected, mk(999.9).value], [true, true, null]);
+  assert.strictEqual(mk(-999.9).switchState, false);
+  assert.strictEqual(mk(888.8).switchState, undefined);
 });
 
 test('PHP offsets match spec field ids (offset = payload byte offset)', () => {

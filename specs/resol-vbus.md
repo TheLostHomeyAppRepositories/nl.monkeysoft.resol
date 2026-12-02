@@ -35,3 +35,6 @@ Temperature raw `8888` (= 888.8 °C) means "sensor not connected"; raw `0x7FFF` 
 ## KM2 specifics
 - `GET /cgi-bin/get_resol_device_information` returns firmware info (not needed).
 - DL2-style HTTP `/dlx/download/live` is **not** used (unverified); TCP is.
+
+### Virtual sensors as switch
+Virtual temperature sensors report +999.9 / +999.99 (on) and -999.9 / -999.99 (off). These are not temperatures: flagged `disconnected` + `switchState` (hidden in the controller device) and offered by the `resol-switch` driver (read-only `onoff`).

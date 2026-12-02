@@ -4,7 +4,7 @@ Key = lowercase slug of the spec field name (`Temperature sensor 1` -> `temperat
 
 | Spec unit | Capability | Conversion |
 |---|---|---|
-| DegreesCelsius | measure_temperature | none; 888.8 / >=3276 -> flagged `disconnected`; capability removed after 5 packets (setting `hide_unconnected`) |
+| DegreesCelsius | measure_temperature | none; 888.8 / 888.88 / >=3276 -> flagged `disconnected`; capability removed after 5 packets (setting `hide_unconnected`) |
 | Percent (pump speed, outputs) | measure_percent (custom) | none |
 | WattsPerSquareMeter | measure_irradiance (custom) | none |
 | LitersPerHour | measure_flow_rate (custom) | none |
