@@ -9,5 +9,8 @@
   "1.0.2": {
     "en": "Driver-specific icons",
     "nl": "Eigen pictogram per driver"
+  },
+  "1.0.3": {
+    "en": "Add switch device"
   }
 }
